@@ -633,10 +633,13 @@ class INA228(INA2XX):  # noqa: PLR0904
             self.mode = current_mode
 
     def clear_overflow_flags(self) -> None:
-        """Clear energy, charge, and math overflow flags"""
-        # Read-modify-write to clear only overflow flags
-        flags = self._alert_flags
-        self._alert_flags = flags & ~((1 << 11) | (1 << 10) | (1 << 9))
+        """Clear the energy and charge overflow flags
+
+        ENERGYOF and CHARGEOF are read-only: the INA228 clears them when the ENERGY and
+        CHARGE registers are read. MATHOF clears at the next conversion or with
+        `reset_accumulators`."""
+        self._reg40(_ENERGY)
+        self._reg40(_CHARGE)
 
     # Convenience calibration methods
     def set_calibration_32V_2A(self) -> None:
